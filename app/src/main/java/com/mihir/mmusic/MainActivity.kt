@@ -167,7 +167,8 @@ class MainActivity : AppCompatActivity() {
             val proj = arrayOf(
                 MediaStore.Audio.Media._ID,
                 MediaStore.Audio.Media.TITLE,
-                MediaStore.Audio.Media.ARTIST
+                MediaStore.Audio.Media.ARTIST,
+                MediaStore.Audio.Media.DATA
             )
             val sel = "${MediaStore.Audio.Media.DURATION} >= 30000"
             try {
@@ -178,8 +179,14 @@ class MainActivity : AppCompatActivity() {
                     val iId = c.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
                     val iTitle = c.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
                     val iArtist = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
+                    val iData = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
                     while (c.moveToNext()) {
                         val id = c.getLong(iId)
+                        val path = (c.getString(iData) ?: "").lowercase()
+                        val ttl = (c.getString(iTitle) ?: "").lowercase()
+                        if (path.contains("call") || path.contains("record") ||
+                            path.contains("voice") || ttl.contains("call")
+                        ) continue
                         val artist = c.getString(iArtist) ?: ""
                         list.add(
                             Song(
